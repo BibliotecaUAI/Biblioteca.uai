@@ -1337,6 +1337,33 @@ html.lens-ok[data-glass="liquido"] :is(.chip,.intent,.dbx-f button,.nsw button,.
 .dock [data-dock]:hover{transform:scale(1.07)}
 .dock [data-dock]:hover svg{transform:scale(1.12)}
 .dock [data-dock]:hover + [data-dock] svg,.dock [data-dock]:has(+ [data-dock]:hover) svg{transform:none}
+
+/* ==========================================================
+   CELULAR: nada se sale del ancho de la pantalla
+   ========================================================== */
+.peek{left:-10000px}
+.ubar,.dock{overflow:hidden}
+@media (max-width:640px){
+  .ubar{padding:0 10px}
+  .ulogo img{height:20px}
+  .ubar-r{gap:2px}
+  .ubar .probe{margin-right:2px;gap:4px}
+  .vsw .vtx{display:none}
+  .vsw button{padding:0 11px;height:26px;font-size:12px}
+  .ubar .probe > #theme{width:32px!important;height:32px!important}
+  .ubar-b{padding:0 8px}
+  .dock{gap:0;padding:5px}
+  .dock a,.dock button{flex:1 1 0;min-width:0;padding:0 1px;font-size:9.5px;letter-spacing:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .dock svg{width:19px;height:19px}
+  .dock .acc .pip{right:calc(50% - 15px)}
+  .subnav{left:8px;right:8px;max-width:none}
+}
+/* Los efectos al posar el mouse solo en computador (en celular no quedan pegados al tocar) */
+@media (hover:none){
+  :is(.more,.finder .btn,.uact,.chip,.intent,.dbx-f button,.nsw button,.tdet-x,.scope label,.seg button):hover{transform:none!important}
+  .dock [data-dock]:hover,.dock [data-dock]:hover svg{transform:none!important}
+  .card:hover,.unc:hover,.usv:hover,.tl-i:hover,.pub:hover,.act:hover,.tile:hover,.lib:hover,.libc:hover,.ufc:hover,.bk:hover .cv,.rt:hover,.tbk:hover .cv{transform:none!important}
+}
 </style>
 </head>
 <body data-scene="inicio">
@@ -1386,7 +1413,7 @@ html.lens-ok[data-glass="liquido"] :is(.chip,.intent,.dbx-f button,.nsw button,.
 
 <!-- Panel de prueba (solo boceto): compara letras, textura y vidrio -->
 <div class="probe" id="probe">
-  <div class="vsw" role="group" aria-label="Versión del boceto"><button type="button" data-ver="1" aria-pressed="true">Versión 1</button><button type="button" data-ver="2" aria-pressed="false">Versión 2</button></div>
+  <div class="vsw" role="group" aria-label="Versión del boceto"><button type="button" data-ver="1" aria-pressed="true"><span class="vtx">Versión </span>1</button><button type="button" data-ver="2" aria-pressed="false"><span class="vtx">Versión </span>2</button></div>
   <button type="button" class="gl theme lens" id="theme" aria-pressed="false" aria-label="Activar modo noche" title="Modo noche">
     <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
     <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -1861,7 +1888,7 @@ html.lens-ok[data-glass="liquido"] :is(.chip,.intent,.dbx-f button,.nsw button,.
   /* ---------- Lente de vidrio líquido ----------
      Para cada tamaño se calcula un mapa de desplazamiento: centro neutro y, cerca del borde,
      el fondo se toma desde adentro (efecto de lente convexa). Se usa como backdrop-filter. */
-  var UA=navigator.userAgent, LENS_OK=/Chrome\/|Edg\//.test(UA)&&!/iPhone|iPad|iPod|Firefox|FxiOS|CriOS/.test(UA);
+  var UA=navigator.userAgent, LENS_OK=/Chrome\/|Edg\//.test(UA)&&!/iPhone|iPad|iPod|Android|Mobile|Firefox|FxiOS|CriOS/.test(UA)&&matchMedia('(hover: hover) and (pointer: fine)').matches;
   if(LENS_OK)root.classList.add('lens-ok');
   var defs=document.querySelector('body > svg'),NS='http://www.w3.org/2000/svg',lensIds={};
   function sdf(px,py,hw,hh,r){var qx=Math.abs(px)-(hw-r),qy=Math.abs(py)-(hh-r),ox=Math.max(qx,0),oy=Math.max(qy,0);return Math.sqrt(ox*ox+oy*oy)+Math.min(Math.max(qx,qy),0)-r;}
@@ -2153,7 +2180,7 @@ html.lens-ok[data-glass="liquido"] :is(.chip,.intent,.dbx-f button,.nsw button,.
   /* ---------- Mini visualización al posar el mouse sobre accesos sin foto ---------- */
   var peek=document.createElement('div');peek.className='peek';peek.setAttribute('aria-hidden','true');document.body.appendChild(peek);
   var pT=0,pCur=null,RICH='.card,.tl-i,.obra,.col,.bk,.pnl,.pub,.big,.rbook,.bdi,.lcard,.tile';
-  function hidePeek(){clearTimeout(pT);pCur=null;peek.classList.remove('show');}
+  var pOff=0;function hidePeek(){clearTimeout(pT);pCur=null;peek.classList.remove('show');clearTimeout(pOff);pOff=setTimeout(function(){if(!peek.classList.contains('show'))peek.style.left='-10000px';},260);}
   window.__hidePeek=hidePeek;
   function showPeek(a,d){
     var vis='',meta=d.meta?'<span class="meta">'+esc(d.meta)+'</span>':'';
